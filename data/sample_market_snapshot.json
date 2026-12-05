@@ -1,0 +1,24 @@
+{
+  "snapshot_id": "SNAP_USD_2026_05_15",
+  "as_of": "2026-05-15",
+  "curve_id": "USD_GOVT_ZERO",
+  "interpolation_method": "LOG_LINEAR_DF",
+  "compounding_basis": "CONTINUOUS",
+  "curve_day_count": "ACT/365F",
+  "extrapolation_policy": "FLAT_FORWARD",
+  "source_label": "quantforge_sample_fixture",
+  "max_stale_days": 30,
+  "curve_nodes": [
+    {"tenor_years": 0.0833333333, "zero_rate": 0.0410},
+    {"tenor_years": 0.25, "zero_rate": 0.0418},
+    {"tenor_years": 0.50, "zero_rate": 0.0425},
+    {"tenor_years": 1.00, "zero_rate": 0.0432},
+    {"tenor_years": 2.00, "zero_rate": 0.0440},
+    {"tenor_years": 3.00, "zero_rate": 0.0448},
+    {"tenor_years": 5.00, "zero_rate": 0.0462},
+    {"tenor_years": 7.00, "zero_rate": 0.0474},
+    {"tenor_years": 10.00, "zero_rate": 0.0488},
+    {"tenor_years": 20.00, "zero_rate": 0.0504},
+    {"tenor_years": 30.00, "zero_rate": 0.0510}
+  ]
+}

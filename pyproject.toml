@@ -1,0 +1,35 @@
+[project]
+name = "quantforge"
+version = "0.1.0"
+description = "Deterministic, convention-aware high-precision bond pricing and analytics engine"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "numpy>=2.2.0,<3.0.0",
+    "pydantic>=2.10.0,<3.0.0",
+    "scipy>=1.15.0,<2.0.0",
+    "uvicorn>=0.34.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.125.0,<7.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "pytest>=8.3.0,<9.0.0",
+]
+
+[project.scripts]
+quantforge = "quantforge.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27.0,<2.0.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"

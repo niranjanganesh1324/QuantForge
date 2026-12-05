@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantForge — High-Precision Bond Pricing Engine</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #8ea0b8;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
+    header .sub { color: var(--muted); font-size: 0.85rem; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-radius: 8px 8px 0 0;
+    }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--accent);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 48px; }
+    .hidden { display: none; }
+    .grid-2 { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1rem; color: var(--text); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button.primary {
+      background: var(--accent);
+      color: #06101b;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .kpi .k-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 600; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    .table-wrap { overflow-x: auto; }
+    .banner {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    .banner.warn { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--warn); }
+    .banner.err { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--bad); }
+    .banner.info { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--accent); }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; background: var(--panel-2); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>QuantForge</h1>
+      <div class="sub">Deterministic Bond Pricing &amp; Analytics Workbench</div>
+    </div>
+    <div id="versionBadge" class="pill">Loading registry...</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bondTab', this)">Bond Valuation &amp; Trace</button>
+    <button class="tab-btn" onclick="switchTab('elasticityTab', this)">Price Elasticity Workbench</button>
+  </div>
+
+  <main>
+    <section id="bondTab">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Instrument &amp; Convention Inputs</h2>
+          <div class="form-grid">
+            <div><label>Instrument ID</label><input id="b_id" value="UST_5Y_SEMI_ICMA" /></div>
+            <div><label>Currency</label><input id="b_ccy" value="USD" /></div>
+            <div><label>Face Value</label><input id="b_face" value="1000" /></div>
+            <div><label>Coupon Rate (decimal)</label><input id="b_cpn" value="0.0450" /></div>
+            <div><label>Issue / Dated Date</label><input id="b_dated" type="date" value="2024-05-15" /></div>
+            <div><label>Maturity Date</label><input id="b_mat" type="date" value="2029-05-15" /></div>
+            <div><label>Settlement Date</label><input id="b_settle" type="date" value="2026-05-18" /></div>
+            <div><label>Ex-Coupon Days</label><input id="b_excpn" type="number" value="0" min="0" /></div>
+            <div>
+              <label>Coupon Frequency</label>
+              <select id="b_freq">
+                <option value="SEMI_ANNUAL">SEMI_ANNUAL</option>
+                <option value="ANNUAL">ANNUAL</option>
+                <option value="QUARTERLY">QUARTERLY</option>
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="ZERO">ZERO</option>
+              </select>
+            </div>
+            <div>
+              <label>Day Count</label>
+              <select id="b_dc">
+                <option value="ACT/ACT_ICMA">ACT/ACT_ICMA</option>
+                <option value="ACT/ACT_ISDA">ACT/ACT_ISDA</option>
+                <option value="30/360_US">30/360_US</option>
+                <option value="30E/360">30E/360</option>
+                <option value="ACT/360">ACT/360</option>
+                <option value="ACT/365F">ACT/365F</option>
+              </select>
+            </div>
+            <div>
+              <label>Calendar</label>
+              <select id="b_cal">
+                <option value="US_FED">US_FED</option>
+                <option value="US_SIFMA">US_SIFMA</option>
+                <option value="TARGET2">TARGET2</option>
+                <option value="UK_GILT">UK_GILT</option>
+                <option value="WEEKEND_ONLY">WEEKEND_ONLY</option>
+              </select>
+            </div>
+            <div>
+              <label>Business-Day Rule</label>
+              <select id="b_bday">
+                <option value="MODIFIED_FOLLOWING">MODIFIED_FOLLOWING</option>
+                <option value="FOLLOWING">FOLLOWING</option>
+                <option value="PRECEDING">PRECEDING</option>
+                <option value="UNADJUSTED">UNADJUSTED</option>
+              </select>
+            </div>
+            <div>
+              <label>Stub Rule</label>
+              <select id="b_stub">
+                <option value="SHORT_FIRST">SHORT_FIRST</option>
+                <option value="LONG_FIRST">LONG_FIRST</option>
+                <option value="SHORT_LAST">SHORT_LAST</option>
+                <option value="LONG_LAST">LONG_LAST</option>
+                <option value="NONE">NONE</option>
+              </select>
+            </div>
+            <div>
+              <label>YTM Compounding</label>
+              <select id="b_ycomp">
+                <option value="COMPOUNDED">COMPOUNDED</option>
+                <option value="CONTINUOUS">CONTINUOUS</option>
+                <option value="SIMPLE">SIMPLE</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <label>Market Snapshot (JSON)</label>
+            <textarea id="snapshotJson" rows="6"></textarea>
+          </div>
+          <div class="actions">
+            <button class="primary" onclick="runBondPrice()">Price Bond</button>
+            <button class="secondary" onclick="loadSampleData()">Reset Sample</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="bondAlerts"></div>
+          <div class="card">
+            <h2>Valuation &amp; Risk Summary</h2>
+            <div class="kpis" id="bondKpis">
+              <div class="kpi"><div class="k-label">Clean Price</div><div class="k-val" id="k_clean">—</div></div>
+              <div class="kpi"><div class="k-label">Dirty Price</div><div class="k-val" id="k_dirty">—</div></div>
+              <div class="kpi"><div class="k-label">Accrued Interest</div><div class="k-val" id="k_accrued">—</div></div>
+              <div class="kpi"><div class="k-label">YTM</div><div class="k-val" id="k_ytm">—</div></div>
+              <div class="kpi"><div class="k-label">Macaulay Dur</div><div class="k-val" id="k_mac">—</div></div>
+              <div class="kpi"><div class="k-label">Modified Dur</div><div class="k-val" id="k_mod">—</div></div>
+              <div class="kpi"><div class="k-label">Convexity</div><div class="k-val" id="k_conv">—</div></div>
+              <div class="kpi"><div class="k-label">DV01</div><div class="k-val" id="k_dv01">—</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Cash-Flow Schedule &amp; Discount Trace</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Period</th>
+                    <th>Pay Date</th>
+                    <th>DCF</th>
+                    <th>Coupon</th>
+                    <th>Principal</th>
+                    <th>DF</th>
+                    <th>PV</th>
+                  </tr>
+                </thead>
+                <tbody id="traceBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="elasticityTab" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Observations &amp; Price Shocks</h2>
+          <label>Observations JSON</label>
+          <textarea id="elInputJson" rows="16"></textarea>
+          <div class="actions">
+            <button class="primary" onclick="runElasticity()">Estimate Elasticity</button>
+          </div>
+        </div>
+        <div>
+          <div id="elAlerts"></div>
+          <div class="card">
+            <h2>OLS Log-Log Fit &amp; Diagnostics</h2>
+            <div class="kpis">
+              <div class="kpi"><div class="k-label">Elasticity (&beta;)</div><div class="k-val" id="e_beta">—</div></div>
+              <div class="kpi"><div class="k-label">Std Error</div><div class="k-val" id="e_se">—</div></div>
+              <div class="kpi"><div class="k-label">95% CI</div><div class="k-val" id="e_ci">—</div></div>
+              <div class="kpi"><div class="k-label">R&sup2;</div><div class="k-val" id="e_r2">—</div></div>
+              <div class="kpi"><div class="k-label">Sample Count</div><div class="k-val" id="e_n">—</div></div>
+              <div class="kpi"><div class="k-label">p-value</div><div class="k-val" id="e_p">—</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Scenario Demand Projections</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Price Shock</th>
+                    <th>Scenario Price</th>
+                    <th>Projected Qty</th>
+                    <th>Qty Change %</th>
+                    <th>95% CI Band</th>
+                  </tr>
+                </thead>
+                <tbody id="elScenarioBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function loadSampleData() {
+      const h = await fetch('/health').then(r => r.json());
+      document.getElementById('versionBadge').textContent = `Engine ${h.engine_version} · Conv ${h.convention_version}`;
+      const sample = await fetch('/api/sample').then(r => r.json());
+      document.getElementById('snapshotJson').value = JSON.stringify(sample.snapshot, null, 2);
+      document.getElementById('elInputJson').value = JSON.stringify(sample.elasticity, null, 2);
+      await runBondPrice();
+      await runElasticity();
+    }
+
+    async function runBondPrice() {
+      const alerts = document.getElementById('bondAlerts');
+      alerts.innerHTML = '';
+      try {
+        const snapshot = JSON.parse(document.getElementById('snapshotJson').value);
+        const ycomp = document.getElementById('b_ycomp').value;
+        const bond = {
+          instrument_id: document.getElementById('b_id').value,
+          currency: document.getElementById('b_ccy').value,
+          face_value: document.getElementById('b_face').value,
+          issue_date: document.getElementById('b_dated').value,
+          dated_date: document.getElementById('b_dated').value,
+          maturity_date: document.getElementById('b_mat').value,
+          coupon_rate: document.getElementById('b_cpn').value,
+          frequency: document.getElementById('b_freq').value,
+          day_count: document.getElementById('b_dc').value,
+          calendar_id: document.getElementById('b_cal').value,
+          business_day_rule: document.getElementById('b_bday').value,
+          settlement_date: document.getElementById('b_settle').value,
+          stub_rule: document.getElementById('b_stub').value,
+          ex_coupon_days: Number(document.getElementById('b_excpn').value || 0),
+          yield_compounding_basis: ycomp,
+          yield_compounding_frequency: ycomp === 'COMPOUNDED' ? 2 : null
+        };
+        const resp = await fetch('/api/price', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bond, snapshot, include_trace: true })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Pricing request failed');
+
+        document.getElementById('k_clean').textContent = `${data.clean_price} (${data.clean_price_pct}%)`;
+        document.getElementById('k_dirty').textContent = `${data.dirty_price} (${data.dirty_price_pct}%)`;
+        document.getElementById('k_accrued').textContent = data.accrued_interest;
+        document.getElementById('k_ytm').textContent = data.ytm_result?.ytm != null ? `${(data.ytm_result.ytm * 100).toFixed(4)}%` : data.ytm_result?.status || '—';
+        document.getElementById('k_mac').textContent = data.risk_metrics?.macaulay_duration != null ? data.risk_metrics.macaulay_duration.toFixed(4) : '—';
+        document.getElementById('k_mod').textContent = data.risk_metrics?.modified_duration != null ? data.risk_metrics.modified_duration.toFixed(4) : '—';
+        document.getElementById('k_conv').textContent = data.risk_metrics?.convexity != null ? data.risk_metrics.convexity.toFixed(4) : '—';
+        document.getElementById('k_dv01').textContent = data.risk_metrics?.dv01 != null ? data.risk_metrics.dv01.toFixed(4) : '—';
+
+        (data.warnings || []).forEach(w => {
+          alerts.innerHTML += `<div class="banner warn">${w}</div>`;
+        });
+
+        const tbody = document.getElementById('traceBody');
+        tbody.innerHTML = (data.trace || []).map(r => `
+          <tr>
+            <td>${r.period_index}${r.is_stub ? ' <span class="pill">' + r.stub_type + '</span>' : ''}</td>
+            <td>${r.period_start} &rarr; ${r.period_end}</td>
+            <td>${r.adjusted_payment_date}</td>
+            <td>${Number(r.accrual_fraction).toFixed(6)}</td>
+            <td>${Number(r.coupon_cash_flow).toFixed(2)}</td>
+            <td>${Number(r.principal_cash_flow).toFixed(2)}</td>
+            <td>${r.discount_factor != null ? r.discount_factor.toFixed(6) : '—'}</td>
+            <td>${Number(r.present_value).toFixed(4)}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        alerts.innerHTML = `<div class="banner err">${err.message}</div>`;
+      }
+    }
+
+    async function runElasticity() {
+      const alerts = document.getElementById('elAlerts');
+      alerts.innerHTML = '';
+      try {
+        const payload = JSON.parse(document.getElementById('elInputJson').value);
+        const resp = await fetch('/api/elasticity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await resp.json();
+        if (!resp.ok) throw new Error(d.detail || 'Elasticity request failed');
+
+        alerts.innerHTML += `<div class="banner info">${d.interpretation_note}</div>`;
+        (d.warnings || []).forEach(w => {
+          alerts.innerHTML += `<div class="banner warn">${w}</div>`;
+        });
+
+        document.getElementById('e_beta').textContent = d.elasticity != null ? d.elasticity.toFixed(4) : d.status;
+        document.getElementById('e_se').textContent = d.standard_error != null ? d.standard_error.toFixed(4) : '—';
+        document.getElementById('e_ci').textContent = d.confidence_interval ? `[${d.confidence_interval[0].toFixed(3)}, ${d.confidence_interval[1].toFixed(3)}]` : '—';
+        document.getElementById('e_r2').textContent = d.r_squared != null ? d.r_squared.toFixed(4) : '—';
+        document.getElementById('e_n').textContent = `${d.sample_count} / ${d.total_input_count}`;
+        document.getElementById('e_p').textContent = d.p_value != null ? d.p_value.toExponential(2) : '—';
+
+        document.getElementById('elScenarioBody').innerHTML = (d.scenario_results || []).map(s => `
+          <tr>
+            <td>${s.price_change_pct > 0 ? '+' : ''}${s.price_change_pct.toFixed(1)}%</td>
+            <td>${s.scenario_price.toFixed(2)}</td>
+            <td>${s.projected_quantity.toFixed(1)}</td>
+            <td>${s.projected_quantity_pct_change > 0 ? '+' : ''}${s.projected_quantity_pct_change.toFixed(2)}%</td>
+            <td>[${s.projected_quantity_ci_low.toFixed(1)}, ${s.projected_quantity_ci_high.toFixed(1)}]</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        alerts.innerHTML = `<div class="banner err">${err.message}</div>`;
+      }
+    }
+
+    loadSampleData();
+  </script>
+</body>
+</html>
