@@ -1,6 +1,7 @@
 .PHONY: run test evaluate benchmark serve docker-build docker-run
 
 run:
+	uv sync --frozen --extra dev
 	uv run --no-sync pytest -q
 	uv run --no-sync quantforge evaluate --benchmark
 

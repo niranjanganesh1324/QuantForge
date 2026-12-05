@@ -38,16 +38,14 @@
 ### 1. Local Setup & One-Command Run
 
 ```bash
-# Install pinned dependencies into .venv
-uv sync --frozen --extra dev
-
-# Execute full test suite + sample evaluation + benchmark suite (< 15s)
+# Single command: sync pinned dependencies into .venv, run full test suite, sample evaluation & benchmarks (< 15s)
 make run
 ```
 
 `make run` executes:
-1. `uv run --no-sync pytest -q` — all unit, edge-case, API/CLI, and Hypothesis property-based invariant tests.
-2. `uv run --no-sync quantforge evaluate --benchmark` — validates [data/sample_market_snapshot.json](data/sample_market_snapshot.json), prices [data/sample_bonds.json](data/sample_bonds.json) (demonstrating row-level error isolation), calibrates price elasticity on [data/sample_elasticity.json](data/sample_elasticity.json), runs 5-repetition warm-up + measured benchmarks, and writes artifacts to `outputs/`.
+1. `uv sync --frozen --extra dev` — builds/verifies the `.venv` environment from the pinned `uv.lock` lockfile.
+2. `uv run --no-sync pytest -q` — all unit, edge-case, API/CLI, and Hypothesis property-based invariant tests.
+3. `uv run --no-sync quantforge evaluate --benchmark` — validates [data/sample_market_snapshot.json](data/sample_market_snapshot.json), prices [data/sample_bonds.json](data/sample_bonds.json) (demonstrating row-level error isolation), calibrates price elasticity on [data/sample_elasticity.json](data/sample_elasticity.json), runs 5-repetition warm-up + measured benchmarks, and writes artifacts to `outputs/`.
 
 ### 2. Reproducible Offline Container Execution
 

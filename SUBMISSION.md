@@ -6,7 +6,7 @@
 
 **GitHub Repository Link:** https://github.com/niranjanganesh1324/QuantForge
 
-**Target Commit Hash:** [Add 7-to-40 character Commit SHA]
+**Target Commit Hash:** e820ffab03a5e5922b9d63419f08b56a5f0c3eb0
 
 ## 1. Problem Definition
 
